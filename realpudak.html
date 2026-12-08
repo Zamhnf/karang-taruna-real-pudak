@@ -175,7 +175,7 @@ async function init(){if(S.started)return render();S.started=true;S.loading=true
 if(!window.firebase||!FBC.apiKey){S.loading=false;S.nocfg=true;return render()}
 firebase.initializeApp(FBC);const auth=firebase.auth(),db=firebase.firestore();S.auth=auth;S.db=db;let un=[];
 const sub=(c,k,f)=>un.push(db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(d=>f?f(o,d.data()):o[d.id]=d.data());S[k]=o;render()},()=>{}));
-sub('events','ev');db.doc('content/site').onSnapshot(s=>{S.site=s.exists?s.data():null;render()},()=>{});
+db.collection('events').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());S.ev=o;render()},()=>{});db.doc('content/site').onSnapshot(s=>{S.site=s.exists?s.data():null;render()},()=>{});
 auth.onAuthStateChanged(async u=>{un.forEach(f=>f());un=[];S.cs=false;S.aok=false;
 if(!u){S.uid=null;S.admin=false;S.mem={};S.att={};S.xp={};S.loading=false;return render()}
 S.uid=u.uid;try{S.admin=(await db.doc('admins/'+u.uid).get()).exists}catch(e){S.admin=false}
